@@ -5,6 +5,7 @@ import { SCRIPT_MODO_INICIAL } from '@/lib/modo'
 import { SCRIPT_ACESSIBILIDADE_INICIAL } from '@/lib/acessibilidade'
 import MarcaDagua from '@/components/MarcaDagua'
 import VLibras from '@/components/VLibras'
+import AvisoCookies from '@/components/AvisoCookies'
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-sans-loaded' })
 const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono-loaded' })
@@ -28,6 +29,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <MarcaDagua />
         {children}
         <VLibras />
+        <AvisoCookies />
       </body>
     </html>
   )

@@ -1,3 +1,10 @@
+'use client'
+
+import { LINKS_LEGAIS, abrirPreferenciasCookies } from '@/lib/cookies'
+
+const estiloLink: React.CSSProperties = { color: 'inherit', textDecoration: 'none', opacity: 0.85 }
+
+// Rodapé das telas da área de usuários: termos, políticas e "Gerenciar cookies"
 export default function Footer() {
   return (
     <footer
@@ -5,23 +12,24 @@ export default function Footer() {
         textAlign: 'center',
         padding: '2rem 1.5rem',
         fontFamily: 'var(--font-mono)',
-        fontSize: '0.6875rem',
-        color: 'var(--c-text-4)',
+        fontSize: '0.75rem',
+        color: 'var(--c-text-3)',
         display: 'flex',
-        gap: '1.25rem',
+        flexWrap: 'wrap',
+        gap: '0.5rem 1.25rem',
         alignItems: 'center',
         justifyContent: 'center',
       }}
     >
-      <span>© 2026 Plura</span>
-      <span style={{ opacity: 0.4 }}>·</span>
-      <a href="#" style={{ color: 'inherit', textDecoration: 'none', opacity: 0.7 }}>
-        Termos
-      </a>
-      <span style={{ opacity: 0.4 }}>·</span>
-      <a href="#" style={{ color: 'inherit', textDecoration: 'none', opacity: 0.7 }}>
-        Privacidade
-      </a>
+      <span>© {new Date().getFullYear()} Plura</span>
+      {LINKS_LEGAIS.map((l) => (
+        <a key={l.href} href={l.href} style={estiloLink}>
+          {l.rotulo}
+        </a>
+      ))}
+      <button type="button" onClick={abrirPreferenciasCookies} style={{ ...estiloLink, background: 'none', border: 'none', padding: 0, font: 'inherit', cursor: 'pointer' }}>
+        Gerenciar cookies
+      </button>
     </footer>
   )
 }
