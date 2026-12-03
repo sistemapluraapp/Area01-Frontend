@@ -1,6 +1,7 @@
 "use client";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { LANDING_API } from "./shared/endpoints";
+import { EVENTO_CONSENTIMENTO, obterConsentimento, type Consentimento } from "@/lib/cookies";
 
 function send(payload: Record<string, unknown>) {
   const body = JSON.stringify(payload);
@@ -8,9 +9,20 @@ function send(payload: Record<string, unknown>) {
   else fetch(`${LANDING_API}/track`, { method: "POST", body, keepalive: true, headers: { "content-type": "text/plain" } });
 }
 
-/** Registra a visita da página e cliques em elementos com data-track. Sem cookies. */
+/** Registra a visita da página e cliques em elementos com data-track. Sem cookies.
+ *  Só roda com consentimento de "Estatísticas" (aviso de cookies); se a pessoa
+ *  ainda não escolheu, começa assim que ela aceitar. */
 export function Tracker({ pageId }: { pageId?: string }) {
+  const [permitido, setPermitido] = useState(false);
   useEffect(() => {
+    setPermitido(!!obterConsentimento()?.estatisticas);
+    const aoMudar = (e: Event) => setPermitido((e as CustomEvent<Consentimento>).detail.estatisticas);
+    window.addEventListener(EVENTO_CONSENTIMENTO, aoMudar);
+    return () => window.removeEventListener(EVENTO_CONSENTIMENTO, aoMudar);
+  }, []);
+
+  useEffect(() => {
+    if (!permitido) return;
     const url = new URL(window.location.href);
     const utm = {
       source: url.searchParams.get("utm_source") ?? undefined,
@@ -34,6 +46,6 @@ export function Tracker({ pageId }: { pageId?: string }) {
     };
     document.addEventListener("click", onClick, { capture: true });
     return () => document.removeEventListener("click", onClick, { capture: true });
-  }, [pageId]);
+  }, [pageId, permitido]);
   return null;
 }
